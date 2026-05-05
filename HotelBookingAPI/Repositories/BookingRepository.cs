@@ -33,8 +33,7 @@ namespace HotelBookingAPI.Repositories
 
         public async Task<Booking> BookRoomAsync(Booking booking)
         {
-            booking.BookingReference =
-                Guid.NewGuid().ToString("N")[..8].ToUpper();
+            booking.BookingReference = Guid.NewGuid().ToString("N")[..8].ToUpper();
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
             return booking;
@@ -48,6 +47,13 @@ namespace HotelBookingAPI.Repositories
                 .ThenInclude(r => r.Hotel)
                 .FirstOrDefaultAsync(b =>
                     b.BookingReference == reference);
+        }
+
+        public async Task<Room?> GetRoomByIdAsync(int roomId)
+        {
+            return await _context.Rooms
+                .Include(b=>b.Bookings)
+                .FirstOrDefaultAsync(r => r.Id == roomId);
         }
 
         public async Task SeedAsync()

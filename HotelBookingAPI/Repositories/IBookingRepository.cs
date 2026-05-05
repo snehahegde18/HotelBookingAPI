@@ -8,6 +8,7 @@ namespace HotelBookingAPI.Repositories
         Task<List<Room>> GetAvailableRoomsAsync(int hotelId, DateTime checkIn, DateTime checkOut, int guests);
         Task<Booking> BookRoomAsync(Booking booking);
         Task<Booking?> GetBookingDetailsAsync(string reference);
+        Task<Room?> GetRoomByIdAsync(int roomId);
         Task SeedAsync();
         Task ResetAsync();
     }

@@ -1,5 +1,6 @@
 ﻿using HotelBookingAPI.Models;
 using HotelBookingAPI.Repositories;
+using System.Collections;
 
 namespace HotelBookingAPI.Services
 {
@@ -24,6 +25,24 @@ namespace HotelBookingAPI.Services
 
         public async Task<Booking> BookRoomAsync(Booking booking)
         {
+                      var room = await _repository.GetRoomByIdAsync(booking.RoomId);
+
+            if (room == null)
+                throw new KeyNotFoundException(
+                    $"Room {booking.RoomId} not found");
+
+            if (booking.NumberOfGuests > room.Capacity)
+                throw new ArgumentException(
+                    $"Room capacity is {room.Capacity} but " +
+                    $"{booking.NumberOfGuests} guests requested");
+
+            bool overlap = room.Bookings.Any(b =>
+          !(b.CheckOut   <= booking.CheckIn || b.CheckIn >= booking.CheckOut));
+
+            if (overlap)
+                throw new Exception("Room already booked");
+
+
             return await _repository.BookRoomAsync(booking);
         }
 
